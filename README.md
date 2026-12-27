@@ -18,7 +18,8 @@
   <a href="https://github.com/loopfivem/loop-scoot/releases/latest"><b>Download</b></a> ·
   <a href="https://youtu.be/F-ArhJNoNGI"><b>Video</b></a> ·
   <a href="https://discord.gg/loopdev"><b>Discord</b></a> ·
-  <a href="https://loopstudios.fr"><b>Website</b></a>
+  <a href="https://loopstudios.fr/en/loop-scoot?v=gh-scoot"><b>Website</b></a> ·
+  <a href="https://loopstudios.fr/en/prime?v=gh-scoot"><b>LOOP Prime, our complete base</b></a>
 </p>
 
 <p align="center">
@@ -176,6 +177,12 @@ Set `Config.Bridge.vehicleKeys` to your key resource, or to `none` if your serve
 **Can I edit it, sell it in a pack, or use it on a paid server?**
 Yes, the MIT license allows it. Keep the license file.
 
+## More from LOOP Studios
+
+- [LOOP Scoot page](https://loopstudios.fr/en/loop-scoot?v=gh-scoot)
+- [Free FiveM resources](https://loopstudios.fr/en/gratuits?v=gh-scoot)
+- [LOOP Prime](https://loopstudios.fr/en/prime?v=gh-scoot): our complete FiveM base (paid)
+
 ## Support
 
 Questions and help: [Discord](https://discord.gg/loopdev). Bugs and ideas: [issues](https://github.com/loopfivem/loop-scoot/issues). If the script helps your server, a star on the repo helps us a lot.
@@ -183,6 +190,8 @@ Questions and help: [Discord](https://discord.gg/loopdev). Bugs and ideas: [issu
 ## Français
 
 Script gratuit de location de trottinettes avec un job de collecte, pour ESX, QBCore, Qbox, ox et standalone. Téléchargez `loop-scoot.zip` dans la [dernière release](https://github.com/loopfivem/loop-scoot/releases/latest), placez le dossier `loop-scoot` dans `resources/`, ajoutez `ensure loop-scoot` après `ox_lib` et redémarrez le serveur. Les textes sont en français et en anglais (`Config.Language`). Aide sur le [Discord](https://discord.gg/loopdev).
+
+[Fiche LOOP Scoot](https://loopstudios.fr/loop-scoot?v=gh-scoot) · [Ressources gratuites](https://loopstudios.fr/gratuits?v=gh-scoot) · [LOOP Prime, notre base complète (payante)](https://loopstudios.fr/prime?v=gh-scoot)
 
 ## Credits and license
 
