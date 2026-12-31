@@ -14,6 +14,12 @@ local FRAMEWORKS = { { 'es_extended', 'esx' }, { 'qbx_core', 'qbox' }, { 'qb-cor
 local FRAMEWORK_RESOURCE = { esx = 'es_extended', qbox = 'qbx_core', qbcore = 'qb-core', ox = 'ox_core' }
 
 local ACCOUNT_QB = { money = 'cash' }
+-- Methods of a player object returned by another resource's export are callable tables, not plain functions.
+local function callable(value)
+    if type(value) == 'function' then return true end
+    local meta = type(value) == 'table' and getmetatable(value)
+    return type(meta) == 'table' and meta.__call ~= nil
+end
 local function finite(value)
     return type(value) == 'number' and value == value and value > -math.huge and value < math.huge
 end
@@ -180,7 +186,7 @@ function ScootBridge.AccountBalance(player, account)
     if not binding or binding.framework ~= framework or binding.generation ~= coreGeneration then return nil end
     local resource = FRAMEWORK_RESOURCE[framework]
     if resource and not started(resource) then return nil end
-    if type(account) ~= 'string' or type(player.getAccount) ~= 'function' then return nil end
+    if type(account) ~= 'string' or not callable(player.getAccount) then return nil end
     local ok, value = pcall(player.getAccount, account)
     if ok and type(value) == 'table' and finite(value.money) then return value.money end
     return nil
@@ -193,7 +199,7 @@ local function changeMoney(player, account, amount, reason, debit)
     if debit and balance < amount then return false, 'insufficient funds' end
     local operation = player.addAccountMoney
     if debit then operation = player.removeAccountMoney end
-    if type(operation) ~= 'function' then return false, 'money adapter unavailable' end
+    if not callable(operation) then return false, 'money adapter unavailable' end
     local kind = playerBindings[player].framework
     local ok, accepted = pcall(operation, account, amount, reason)
     if not ok then return false, tostring(accepted) end

@@ -4,6 +4,7 @@
 
 - Fixed the station menu, prompts and `loop` notifications not showing: the interface page was loading two files under their old names. Players could get stuck at a station.
 - Fixed unlimited money with the collector job when rentals are free. You can no longer collect your own rental, and customer rentals now pay `Config.Collection.payPerRental` (`0` by default) instead of `payPerScooter`.
+- Fixed ESX payments being refused ("money adapter unavailable") when the framework returns player methods through exports.
 - Collected rentals no longer join the job fleet, so they do not respawn forever.
 - Update: replace the resource folder and keep your own settings. If you keep your old `shared/collection_config.lua`, customer rentals pay `0`.
 - Thanks to AnthoHansen for both reports.
