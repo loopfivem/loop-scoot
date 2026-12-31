@@ -100,7 +100,8 @@ Run `scootdoctor` in the server console after the first start. It prints a confi
 | `Config.UI.notify` | `'loop'` | `loop`, `ox`, `esx` or `qb` |
 | `Config.NativePhone` | `false` | `{ resource = 'name' }` to open the station dialog from your own phone resource (`open` and `isPhoneOpen` exports) |
 | `Config.ScooterEnergy.rangeKm` | `55` | Battery range of a rental scooter |
-| `Config.Collection.payPerScooter` | `35` | Pay per scooter handed in |
+| `Config.Collection.payPerScooter` | `35` | Pay per job scooter handed in |
+| `Config.Collection.payPerRental` | `0` | Pay per abandoned customer rental handed in. Keep `0` while rentals are free |
 | `Config.Collection.allowedJob` | `nil` | Restrict the collector job to one framework job |
 | `Config.Collection.maxWorkers` | `8` | Workers on duty at the same time |
 
@@ -147,7 +148,7 @@ add_ace group.admin loop.scoot.admin allow
 
 ## Collector job
 
-Go to the SCOOT depot (`/scootjob`), talk to the manager to clock in, change into the work outfit at the lockers, take the work truck, pick up scooters marked on the map, load them in the 7 truck slots and hand the load in at the depot. Abandoned customer rentals can be collected. Your personal outfit is restored at the end of the shift.
+Go to the SCOOT depot (`/scootjob`), talk to the manager to clock in, change into the work outfit at the lockers, take the work truck, pick up scooters marked on the map, load them in the 7 truck slots and hand the load in at the depot. Abandoned customer rentals can be collected; they pay `Config.Collection.payPerRental`, `0` by default. You cannot collect your own rental. Your personal outfit is restored at the end of the shift.
 
 The work outfit uses vanilla freemode components, defined in `Config.Collection.uniform` (`shared/collection_config.lua`). The default is vanilla top number 0 (component 11) with default arms, trousers and shoes. Change the drawable and texture numbers to any vanilla piece you prefer, or point `collection` at a clothing pack of your own. The default numbers were not tested in game and may need tuning.
 

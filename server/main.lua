@@ -254,7 +254,8 @@ function ScootRentalCollectable(entity, collector)
     local rental = rentalForEntity(entity)
     if not rental then return true end
     if rental.phase ~= 'active' or not rental.released then return false, ScootText('err.scooterEmerging') end
-    if rental.source ~= collector and playerFor(rental) then
+    if rental.source == collector and playerFor(rental) then return false, ScootText('err.rentalInUse') end
+    if playerFor(rental) then
         local ped = GetPlayerPed(rental.source)
         local radius = (Config.Collection and Config.Collection.rentalGuardRadius) or 40.0
         if ped and ped ~= 0 and DoesEntityExist(ped) and DoesEntityExist(entity)
@@ -269,7 +270,7 @@ function ScootRentalCollect(entity, collector)
     if not rental then return nil end
     local ok, message = ScootRentalCollectable(entity, collector)
     if not ok then return false, message end
-    if rental.source ~= collector and playerFor(rental) then
+    if playerFor(rental) then
         notify(rental.source, ScootText('notify.rentalCollected'))
     end
     dispose(rental, 'collected')

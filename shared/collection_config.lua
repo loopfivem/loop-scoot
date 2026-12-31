@@ -5,6 +5,9 @@ Config.Collection = {
     bucket = 0,
     allowedJob = nil,
     payPerScooter = 35,
+    -- Pay for an abandoned customer rental. Keep it at 0 while rentals are free (Config.Price = 0):
+    -- otherwise two players can rent and collect for unlimited money.
+    payPerRental = 0,
     payAccount = 'money',
     maxWorkers = 8,
     interactionDistance = 1.8,

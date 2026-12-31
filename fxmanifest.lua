@@ -5,7 +5,7 @@ lua54 'yes'
 name 'loop-scoot'
 author 'LOOP Studios'
 description 'Scooter rental stations and SCOOT collector job'
-version '1.41.0'
+version '1.41.1'
 repository 'https://github.com/loopfivem/loop-scoot'
 license 'MIT'
 

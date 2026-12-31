@@ -182,6 +182,7 @@ local function ground(entry,coords)
     entry.coords=position(coords) or copy(entry.home)
     entry.heading=coords and coords.heading or entry.heading or 0
     entry.spawning=true
+    if entry.adopted then entry.discardAt=now()+math.max(5000,C.respawnMs or 600000) end
     local generation=nextToken();entry.generation=generation
     local ok=createEntity(entry,{x=entry.coords.x,y=entry.coords.y,z=entry.coords.z,heading=entry.heading},function()
         return entry.generation==generation and entry.state=='ground'
@@ -189,6 +190,15 @@ local function ground(entry,coords)
     entry.spawning=false
     if not ok and entry.generation==generation then entry.state='cooldown';entry.respawnAt=now()+5000 end
     return ok
+end
+-- Scooters picked up outside the job fleet never join it: they pay their own rate and do not respawn.
+local function scooterPay(entry)
+    local rate=C.payPerScooter
+    if entry.adopted then rate=entry.rental and C.payPerRental or 0 end
+    return math.max(0,math.floor(tonumber(rate) or 0))
+end
+local function discard(entry)
+    deleteOwned(entry);fleet[entry.id]=nil
 end
 local function safeDrop(session)
     local p=session.lastGround or ScootCollection.World(depot,depot.returns)
@@ -221,7 +231,9 @@ local function cleanup(session,reason)
     if session.truck then
         for _,id in pairs(session.truck.slots) do
             local entry=fleet[id]
-            if entry and entry.state=='loaded' and entry.owner==session.source then ground(entry,entry.home) end
+            if entry and entry.state=='loaded' and entry.owner==session.source then
+                if entry.adopted then discard(entry) else ground(entry,entry.home) end
+            end
         end
         deleteOwned(session.truck)
     end
@@ -545,6 +557,7 @@ lib.callback.register('loop-scoot:collection:finish',function(src,token)
                 local taken,message=false,nil
                 if type(ScootRentalCollect)=='function' then taken,message=ScootRentalCollect(vehicle,src) end
                 if not taken then fleet[entry.id]=nil;broadcast();return fail(message or ScootText('err.rentalNoLongerCollectable')) end
+                entry.rental=true
             elseif vehicle and DoesEntityExist(vehicle) and GetEntityModel(vehicle)==joaat(C.scooterModel)
                 and Entity(vehicle).state[TAG]==nil then DeleteEntity(vehicle) end
             entry.entity,entry.netId,entry.pendingToken=nil,nil,nil
@@ -560,12 +573,11 @@ lib.callback.register('loop-scoot:collection:finish',function(src,token)
         session.truck.slots[action.slot]=nil;session.carrying=entry.id;session.carryToken=action.token
         entry.state,entry.carrier,entry.owner,entry.truckNetId,entry.slot='carried',src,nil,nil,nil
     elseif action.kind=='service' then
-        local count=0
+        local count,reward=0,0
         for slot,id in pairs(session.truck.slots) do
             local item=fleet[id]
-            if item and item.state=='loaded' and item.owner==src and item.slot==slot then count=count+1 end
+            if item and item.state=='loaded' and item.owner==src and item.slot==slot then count=count+1;reward=reward+scooterPay(item) end
         end
-        local reward=count*math.max(0,math.floor(tonumber(C.payPerScooter) or 0))
         if reward>0 then
             local account=C.payAccount or 'money'
             if ScootBridge.AccountBalance(p,account)==nil then
@@ -668,7 +680,9 @@ CreateThread(function()
         for _,session in ipairs(clean) do cleanup(session,'session_lost') end
         if initialized and not initializingFleet then
             for _,entry in pairs(fleet) do
-                if entry.state=='ground' and not entry.spawning and not ownsEntity(entry) then
+                if entry.adopted and not entry.spawning and (entry.state=='cooldown' or (entry.state=='ground' and not entry.reservedBy
+                    and (not ownsEntity(entry) or now()>=(entry.discardAt or 0)))) then discard(entry)
+                elseif entry.state=='ground' and not entry.spawning and not ownsEntity(entry) then
                     entry.entity,entry.netId=nil,nil;entry.state='cooldown';entry.respawnAt=now()+5000;entry.reservedBy=nil
                 elseif entry.state=='cooldown' and now()>=(entry.respawnAt or 0) then ground(entry,entry.home) end
             end
